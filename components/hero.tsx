@@ -15,12 +15,12 @@ const heroLines = [
 ]
 
 export default function Hero({ onLoginClick }: HeroProps) {
-  const [index, setIndex] = useState(0) // ✅ FIX: single source of truth
+  const [index, setIndex] = useState(0)
 
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((i) => (i + 1) % heroLines.length)
-    }, 4500) // ✅ FIX: slower, confident rhythm
+    }, 4500)
     return () => clearInterval(interval)
   }, [])
 
@@ -28,10 +28,12 @@ export default function Hero({ onLoginClick }: HeroProps) {
     <section className="min-h-screen flex items-center justify-center px-6 relative">
       {/* Background gradients */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-32 right-1/4 w-96 h-96 blur-3xl opacity-15"
+        <div
+          className="absolute top-32 right-1/4 w-96 h-96 blur-3xl opacity-15"
           style={{ background: "var(--color-pink)" }}
         />
-        <div className="absolute bottom-32 left-1/3 w-80 h-80 blur-3xl opacity-10"
+        <div
+          className="absolute bottom-32 left-1/3 w-80 h-80 blur-3xl opacity-10"
           style={{ background: "var(--color-blue)" }}
         />
       </div>
@@ -45,18 +47,32 @@ export default function Hero({ onLoginClick }: HeroProps) {
           Memory Infrastructure
         </p>
 
-        {/* Hero headline */}
+        {/* ================= HERO HEADLINE ================= */}
         <h1
-          className="text-4xl sm:text-5xl md:text-6xl font-light mb-8 relative h-24 overflow-hidden"
+          className="
+            text-4xl sm:text-5xl md:text-6xl font-light mb-8
+            relative overflow-hidden
+            min-h-[4.5rem] sm:min-h-[6rem] md:min-h-[7.5rem]
+          "
           style={{ color: "var(--text-primary)" }}
         >
+          {/* 
+            FIX #1:
+            - Replaced `h-24` with responsive `min-h-*`
+            - Prevents serif glyph clipping on mobile
+          */}
           <span
             key={index}
-            className="absolute inset-0 flex items-center justify-center"
+            className="absolute inset-0 flex items-center justify-center text-center px-2"
             style={{
-              animation: "heroFade 4.5s ease-in-out forwards", // ✅ FIX: single clean animation
+              animation: "heroFade 4.5s ease-in-out forwards",
             }}
           >
+            {/* 
+              FIX #2:
+              - Added `px-2` so long lines don’t touch edges
+              - Prevents visual cropping on narrow screens
+            */}
             {heroLines[index]}
           </span>
         </h1>
