@@ -15,92 +15,79 @@ const heroLines = [
 ]
 
 export default function Hero({ onLoginClick }: HeroProps) {
-  const [currentLine, setCurrentLine] = useState(0)
-  const [nextLine, setNextLine] = useState(1)
+  const [index, setIndex] = useState(0) // ✅ FIX: single source of truth
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentLine((prev) => (prev + 1) % heroLines.length)
-      setNextLine((prev) => (prev + 1) % heroLines.length)
-    }, 4000)
+      setIndex((i) => (i + 1) % heroLines.length)
+    }, 4500) // ✅ FIX: slower, confident rhythm
     return () => clearInterval(interval)
   }, [])
 
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 py-16 relative">
+    <section className="min-h-screen flex items-center justify-center px-6 relative">
       {/* Background gradients */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute top-20 right-1/4 w-96 h-96 rounded-full blur-3xl opacity-15"
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-32 right-1/4 w-96 h-96 blur-3xl opacity-15"
           style={{ background: "var(--color-pink)" }}
         />
-        <div
-          className="absolute bottom-32 left-1/3 w-80 h-80 rounded-full blur-3xl opacity-10"
+        <div className="absolute bottom-32 left-1/3 w-80 h-80 blur-3xl opacity-10"
           style={{ background: "var(--color-blue)" }}
-        />
-        <div
-          className="absolute top-1/2 left-1/4 w-72 h-72 rounded-full blur-3xl opacity-10"
-          style={{ background: "var(--color-teal)" }}
         />
       </div>
 
-      <div className="relative z-10 max-w-3xl mx-auto text-center">
-        <div className="mb-4 md:mb-6 fade-in-up" style={{ color: "var(--color-teal)" }}>
-          <p className="text-xs md:text-sm font-mono tracking-widest uppercase">Memory infrastructure</p>
-        </div>
+      <div className="relative z-10 text-center max-w-3xl">
+        {/* Eyebrow */}
+        <p
+          className="text-xs tracking-widest uppercase mb-6"
+          style={{ color: "var(--color-teal)" }}
+        >
+          Memory Infrastructure
+        </p>
 
+        {/* Hero headline */}
         <h1
-          className="text-3xl sm:text-5xl md:text-6xl lg:text-6xl font-light leading-tight mb-6 md:mb-8 relative h-16 sm:h-20 md:h-24 overflow-hidden"
+          className="text-4xl sm:text-5xl md:text-6xl font-light mb-8 relative h-24 overflow-hidden"
           style={{ color: "var(--text-primary)" }}
         >
           <span
-            className="inline-block w-full absolute"
-            key={`out-${currentLine}`}
+            key={index}
+            className="absolute inset-0 flex items-center justify-center"
             style={{
-              animation: "fadeBlurOut 4s ease-in-out forwards",
+              animation: "heroFade 4.5s ease-in-out forwards", // ✅ FIX: single clean animation
             }}
           >
-            {heroLines[currentLine]}
-          </span>
-          <span
-            className="inline-block w-full absolute"
-            key={`in-${nextLine}`}
-            style={{
-              animation: "fadeBlurIn 4s ease-in-out forwards",
-              animationDelay: "0s",
-            }}
-          >
-            {heroLines[nextLine]}
+            {heroLines[index]}
           </span>
         </h1>
 
+        {/* Subtext */}
         <p
-          className="text-sm sm:text-base md:text-base leading-relaxed mb-6 md:mb-10 max-w-2xl mx-auto fade-in-up"
-          style={{ color: "var(--text-secondary)", animation: "fadeIn 0.8s ease-out 0.2s forwards" }}
+          className="text-base mb-10 max-w-2xl mx-auto"
+          style={{ color: "var(--text-secondary)" }}
         >
-          Smriti enables your AI systems to retain, recall, and evolve from interactions. True intelligence requires
-          memory.
+          Smriti enables AI systems to retain, recall, and evolve from interactions.
+          True intelligence requires memory.
         </p>
 
-        <div
-          className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center mb-8 md:mb-12 fade-in-up"
-          style={{ animation: "fadeIn 0.8s ease-out 0.4s forwards" }}
-        >
+        {/* CTA */}
+        <div className="flex flex-col sm:flex-row justify-center gap-4">
           <button
             onClick={onLoginClick}
-            className="rounded-full px-6 sm:px-8 py-2 md:py-3 h-auto text-sm md:text-base font-medium transition-all duration-200 relative overflow-hidden group"
+            className="rounded-full px-8 py-3 font-medium"
             style={{
               background: `linear-gradient(90deg, var(--color-teal), var(--color-blue), var(--color-pink))`,
-              backgroundSize: "200% 100%",
               color: "#fff",
-              animation: "gradient-shift 3s ease infinite",
+              backgroundSize: "200% 100%",
+              animation: "gradient-shift 4s ease infinite",
             }}
           >
             Get Started
           </button>
+
           <Button
             variant="outline"
-            className="rounded-full px-6 sm:px-8 py-2 md:py-3 h-auto text-sm md:text-base font-medium transition-all duration-200 bg-transparent"
+            className="rounded-full px-8 py-3"
             style={{
               borderColor: "var(--color-pink)",
               color: "var(--text-primary)",
@@ -110,13 +97,9 @@ export default function Hero({ onLoginClick }: HeroProps) {
           </Button>
         </div>
 
-        <div
-          className="flex justify-center fade-in-up mt-8 md:mt-10"
-          style={{ animation: "fadeIn 0.8s ease-out 0.6s forwards" }}
-        >
-          <div className="animate-bounce">
-            <ChevronDown size={20} className="sm:w-6 sm:h-6" style={{ color: "var(--color-blue)" }} />
-          </div>
+        {/* Scroll indicator */}
+        <div className="mt-12 animate-bounce flex justify-center">
+          <ChevronDown size={22} style={{ color: "var(--color-blue)" }} />
         </div>
       </div>
     </section>
