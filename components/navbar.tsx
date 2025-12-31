@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Moon, Sun } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Moon, Sun, Menu, X } from "lucide-react"
 
 interface NavbarProps {
   onLoginClick: () => void
@@ -13,11 +13,10 @@ interface NavbarProps {
 
 export default function Navbar({ onLoginClick, onThemeToggle, isDark }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false) // ✅ FIX: mobile menu state
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-    }
+    const handleScroll = () => setIsScrolled(window.scrollY > 50)
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
@@ -33,36 +32,34 @@ export default function Navbar({ onLoginClick, onThemeToggle, isDark }: NavbarPr
 
   return (
     <>
+      {/* ================= NAVBAR ================= */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-          isScrolled ? "glass-panel mx-2 sm:mx-4 top-4 left-2 sm:left-4 right-2 sm:right-4 max-w-none" : "w-full"
+        className={`fixed z-40 transition-all duration-500 ${
+          isScrolled
+            ? "top-4 left-4 right-4 glass-panel rounded-2xl"
+            : "top-0 left-0 right-0"
         }`}
       >
-        <div
-          className={`px-4 sm:px-6 py-4 flex items-center justify-between flex-wrap gap-3 sm:gap-0 ${!isScrolled ? "max-w-none" : ""}`}
-        >
-          {/* Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-gradient-to-br from-pink-400/50 to-blue-500/30 flex items-center justify-center flex-shrink-0">
-              <span className="text-xs sm:text-sm font-serif font-light" style={{ color: "var(--color-teal)" }}>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4">
+          {/* ---------- Logo ---------- */}
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-400/40 to-blue-500/30 flex items-center justify-center">
+              <span className="font-serif text-sm" style={{ color: "var(--color-teal)" }}>
                 Σ
               </span>
             </div>
-            <span
-              className="font-serif text-base sm:text-lg font-light tracking-wide hidden sm:inline"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <span className="font-serif text-lg hidden sm:block" style={{ color: "var(--text-primary)" }}>
               Smriti
             </span>
           </div>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-6 md:gap-8">
+          {/* ---------- Desktop Nav ---------- */}
+          <div className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-xs sm:text-sm transition-colors duration-200 hover:opacity-100"
+                className="text-sm transition-opacity hover:opacity-100"
                 style={{ color: "var(--text-secondary)" }}
               >
                 {link.label}
@@ -70,39 +67,74 @@ export default function Navbar({ onLoginClick, onThemeToggle, isDark }: NavbarPr
             ))}
           </div>
 
-          {/* Right side: Theme + Login */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          {/* ---------- Right Controls ---------- */}
+          <div className="flex items-center gap-3">
+            {/* Theme toggle */}
             <button
               onClick={onThemeToggle}
-              className="p-1.5 sm:p-2 rounded-lg transition-all duration-200 flex items-center justify-center flex-shrink-0"
-              style={{
-                background: "rgba(255, 255, 255, 0.1)",
-                color: "var(--text-primary)",
-              }}
+              className="p-2 rounded-lg"
+              style={{ background: "rgba(255,255,255,0.1)" }}
               aria-label="Toggle theme"
             >
               {isDark ? (
-                <Sun size={18} className="sm:w-5 sm:h-5" style={{ color: "var(--color-yellow)" }} />
+                <Sun size={18} style={{ color: "var(--color-yellow)" }} />
               ) : (
-                <Moon size={18} className="sm:w-5 sm:h-5" style={{ color: "var(--color-blue)" }} />
+                <Moon size={18} style={{ color: "var(--color-blue)" }} />
               )}
             </button>
 
+            {/* Login */}
             <Button
               onClick={onLoginClick}
-              className="rounded-full px-4 sm:px-6 h-8 sm:h-9 text-xs sm:text-sm font-medium transition-all duration-200 flex-shrink-0"
-              style={{
-                background: "var(--color-teal)",
-                color: "#fff",
-              }}
+              className="rounded-full px-6 h-9 text-sm"
+              style={{ background: "var(--color-teal)", color: "#fff" }}
             >
               Login
             </Button>
+
+            {/* Mobile menu button */}
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2"
+              aria-label="Open menu"
+            >
+              <Menu size={22} style={{ color: "var(--text-primary)" }} />
+            </button>
           </div>
         </div>
       </nav>
 
-      <div className="h-16 sm:h-20" />
+      {/* ================= MOBILE NAV OVERLAY ================= */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm">
+          <div className="absolute top-4 left-4 right-4 glass-panel rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-6">
+              <span className="font-serif text-lg">Smriti</span>
+              <button onClick={() => setMobileOpen(false)}>
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* ✅ FIX: nav links now visible on mobile */}
+            <div className="flex flex-col gap-4">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="text-base"
+                  style={{ color: "var(--text-primary)" }}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Spacer */}
+      <div className="h-20" />
     </>
   )
 }
