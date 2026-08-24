@@ -1,12 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
-
-interface HeroProps {
-  onLoginClick: () => void
-}
+import { useDemoModal } from "@/components/demo-modal-context"
+import usePrefersReducedMotion from "@/hooks/use-prefers-reduced-motion"
 
 const heroLines = [
   "Intelligence fades without memory.",
@@ -14,15 +13,20 @@ const heroLines = [
   "AI doesn't fail — context does.",
 ]
 
-export default function Hero({ onLoginClick }: HeroProps) {
+export default function Hero() {
   const [index, setIndex] = useState(0)
+  const openDemo = useDemoModal()
+  const animate = !usePrefersReducedMotion()
 
   useEffect(() => {
+    // Respect prefers-reduced-motion: keep the first line instead of rotating.
+    if (!animate) return
+
     const interval = setInterval(() => {
       setIndex((i) => (i + 1) % heroLines.length)
     }, 4500)
     return () => clearInterval(interval)
-  }, [])
+  }, [animate])
 
   return (
     <section className="min-h-screen flex items-center justify-center px-6 relative">
@@ -40,10 +44,7 @@ export default function Hero({ onLoginClick }: HeroProps) {
 
       <div className="relative z-10 text-center max-w-3xl">
         {/* Eyebrow */}
-        <p
-          className="text-xs tracking-widest uppercase mb-6"
-          style={{ color: "var(--color-teal)" }}
-        >
+        <p className="text-xs tracking-widest uppercase mb-6" style={{ color: "var(--accent-teal-text)" }}>
           Memory Infrastructure
         </p>
 
@@ -51,71 +52,64 @@ export default function Hero({ onLoginClick }: HeroProps) {
         <h1
           className="
             text-4xl sm:text-5xl md:text-6xl font-light mb-8
-            relative overflow-hidden
-            min-h-[4.5rem] sm:min-h-[6rem] md:min-h-[7.5rem]
+            relative
+            min-h-[9.5rem] sm:min-h-[10rem] md:min-h-[11.5rem]
           "
           style={{ color: "var(--text-primary)" }}
         >
-          {/* 
-            FIX #1:
-            - Replaced `h-24` with responsive `min-h-*`
-            - Prevents serif glyph clipping on mobile
-          */}
+          {/* The rotating lines are absolutely stacked, so the box needs enough
+              height for the longest line to wrap without clipping descenders. */}
           <span
             key={index}
             className="absolute inset-0 flex items-center justify-center text-center px-2"
-            style={{
-              animation: "heroFade 4.5s ease-in-out forwards",
-            }}
+            style={animate ? { animation: "heroFade 4.5s ease-in-out forwards" } : undefined}
           >
-            {/* 
-              FIX #2:
-              - Added `px-2` so long lines don’t touch edges
-              - Prevents visual cropping on narrow screens
-            */}
             {heroLines[index]}
           </span>
         </h1>
 
         {/* Subtext */}
-        <p
-          className="text-base mb-10 max-w-2xl mx-auto"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          Smriti enables AI systems to retain, recall, and evolve from interactions.
-          True intelligence requires memory.
+        <p className="text-base mb-10 max-w-2xl mx-auto" style={{ color: "var(--text-secondary)" }}>
+          Smriti enables AI systems to retain, recall, and evolve from interactions. True intelligence requires memory.
         </p>
 
         {/* CTA */}
         <div className="flex flex-col sm:flex-row justify-center gap-4">
           <button
-            onClick={onLoginClick}
+            type="button"
+            onClick={openDemo}
             className="rounded-full px-8 py-3 font-medium"
             style={{
-              background: `linear-gradient(90deg, var(--color-teal), var(--color-blue), var(--color-pink))`,
+              background: "var(--cta-gradient)",
               color: "#fff",
               backgroundSize: "200% 100%",
-              animation: "gradient-shift 4s ease infinite",
+              animation: animate ? "gradient-shift 4s ease infinite" : undefined,
             }}
           >
-            Get Started
+            Try the demo
           </button>
 
           <Button
+            asChild
             variant="outline"
             className="rounded-full px-8 py-3"
-            style={{
-              borderColor: "var(--color-pink)",
-              color: "var(--text-primary)",
-            }}
+            style={{ borderColor: "var(--color-pink)", color: "var(--text-primary)" }}
           >
-            View Documentation
+            <Link href="/docs">View Documentation</Link>
           </Button>
         </div>
 
+        <p className="text-xs mt-6" style={{ color: "var(--text-tertiary)" }}>
+          Concept demo — no accounts, no hosted API yet.{" "}
+          <Link href="/status" style={{ color: "var(--link)" }}>
+            See exactly what is running
+          </Link>
+          .
+        </p>
+
         {/* Scroll indicator */}
-        <div className="mt-12 animate-bounce flex justify-center">
-          <ChevronDown size={22} style={{ color: "var(--color-blue)" }} />
+        <div className="mt-12 animate-bounce motion-reduce:animate-none flex justify-center">
+          <ChevronDown size={22} style={{ color: "var(--accent-teal-text)" }} aria-hidden="true" />
         </div>
       </div>
     </section>

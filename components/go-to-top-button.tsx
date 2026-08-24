@@ -23,8 +23,8 @@ export default function GoToTopButton() {
       onClick={scrollToTop}
       className="fixed bottom-8 right-8 z-40 p-3 rounded-full transition-all duration-200 hover:scale-110"
       style={{
-        background: "var(--color-teal)",
-        color: "#fff",
+        background: "var(--action-bg)",
+        color: "var(--action-fg)",
       }}
       aria-label="Go to top"
     >

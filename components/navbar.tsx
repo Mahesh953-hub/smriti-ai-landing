@@ -1,61 +1,72 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Moon, Sun, Menu, X } from "lucide-react"
+import DemoBadge from "@/components/demo-badge"
+import ThemeToggle from "@/components/theme-toggle"
+import { useDemoModal } from "@/components/demo-modal-context"
+import { homeSectionLinks } from "@/lib/site"
 
-interface NavbarProps {
-  onLoginClick: () => void
-  onThemeToggle: () => void
-  isDark: boolean
-}
-
-export default function Navbar({ onLoginClick, onThemeToggle, isDark }: NavbarProps) {
+export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false) // ✅ FIX: mobile menu state
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const openDemo = useDemoModal()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
-    window.addEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const navLinks = [
-    { label: "Product", href: "#product" },
-    { label: "How it works", href: "#how-it-works" },
-    { label: "Research", href: "#research" },
-    { label: "Developers", href: "#developers" },
-    { label: "Blog", href: "#blog" },
-    { label: "Docs", href: "/docs" },
-  ]
+  /** Closes the panel and returns focus to the button that opened it. */
+  const closeMenu = useCallback(() => {
+    setMobileOpen(false)
+    toggleRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    // Move focus into the panel, and close on Escape.
+    closeRef.current?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu()
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [closeMenu, mobileOpen])
 
   return (
     <>
       {/* ================= NAVBAR ================= */}
       <nav
+        aria-label="Main"
         className={`fixed z-40 transition-all duration-500 ${
-          isScrolled
-            ? "top-4 left-4 right-4 glass-panel rounded-2xl"
-            : "top-0 left-0 right-0"
+          isScrolled ? "top-4 left-4 right-4 glass-panel rounded-2xl" : "top-0 left-0 right-0"
         }`}
       >
         <div className="flex items-center justify-between px-4 sm:px-6 py-4">
           {/* ---------- Logo ---------- */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-400/40 to-blue-500/30 flex items-center justify-center">
-              <span className="font-serif text-sm" style={{ color: "var(--color-teal)" }}>
+          <Link href="/" className="flex items-center gap-3" aria-label="Smriti home">
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-400/40 to-blue-500/30 flex items-center justify-center">
+              <span className="font-serif text-sm" style={{ color: "var(--color-teal)" }} aria-hidden="true">
                 Σ
               </span>
-            </div>
+            </span>
             <span className="font-serif text-lg hidden sm:block" style={{ color: "var(--text-primary)" }}>
               Smriti
             </span>
-          </div>
+            <DemoBadge />
+          </Link>
 
           {/* ---------- Desktop Nav ---------- */}
           <div className="hidden lg:flex items-center gap-8">
-            {navLinks.map((link) => (
+            {homeSectionLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
@@ -69,55 +80,54 @@ export default function Navbar({ onLoginClick, onThemeToggle, isDark }: NavbarPr
 
           {/* ---------- Right Controls ---------- */}
           <div className="flex items-center gap-3">
-            {/* Theme toggle */}
-            <button
-              onClick={onThemeToggle}
-              className="p-2 rounded-lg"
-              style={{ background: "rgba(255,255,255,0.1)" }}
-              aria-label="Toggle theme"
-            >
-              {isDark ? (
-                <Sun size={18} style={{ color: "var(--color-yellow)" }} />
-              ) : (
-                <Moon size={18} style={{ color: "var(--color-blue)" }} />
-              )}
-            </button>
+            <ThemeToggle />
 
-            {/* Login */}
+            {/* No auth backend exists, so this opens the demo instead of a login form. */}
             <Button
-              onClick={onLoginClick}
-              className="rounded-full px-6 h-9 text-sm"
-              style={{ background: "var(--color-teal)", color: "#fff" }}
+              onClick={openDemo}
+              className="hidden sm:inline-flex rounded-full px-6 h-9 text-sm"
+              style={{ background: "var(--action-bg)", color: "var(--action-fg)" }}
             >
-              Login
+              Open demo
             </Button>
 
-            {/* Mobile menu button */}
+            {/* Disclosure button for the mobile panel below. */}
             <button
-              onClick={() => setMobileOpen(true)}
+              ref={toggleRef}
+              type="button"
+              onClick={() => (mobileOpen ? closeMenu() : setMobileOpen(true))}
               className="lg:hidden p-2"
-              aria-label="Open menu"
+              aria-label="Menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
             >
-              <Menu size={22} style={{ color: "var(--text-primary)" }} />
+              <Menu size={22} style={{ color: "var(--text-primary)" }} aria-hidden="true" />
             </button>
           </div>
         </div>
       </nav>
 
-      {/* ================= MOBILE NAV OVERLAY ================= */}
+      {/*
+        ================= MOBILE NAV PANEL =================
+        A disclosure, not a modal: it does not claim `aria-modal`, so it does not
+        owe the assistive-tech contract that goes with it (focus trap, inert
+        background, scroll lock). It still moves focus in on open, closes on
+        Escape or an outside click, and restores focus to the toggle.
+      */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm">
-          <div className="absolute top-4 left-4 right-4 glass-panel rounded-2xl p-6">
+        <>
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" onClick={closeMenu} aria-hidden="true" />
+
+          <div id="mobile-menu" className="fixed top-4 left-4 right-4 z-50 glass-panel rounded-2xl p-6">
             <div className="flex items-center justify-between mb-6">
               <span className="font-serif text-lg">Smriti</span>
-              <button onClick={() => setMobileOpen(false)}>
-                <X size={20} />
+              <button ref={closeRef} type="button" onClick={closeMenu} aria-label="Close menu" className="p-1">
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            {/* ✅ FIX: nav links now visible on mobile */}
-            <div className="flex flex-col gap-4">
-              {navLinks.map((link) => (
+            <nav aria-label="Mobile" className="flex flex-col gap-4">
+              {homeSectionLinks.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
@@ -128,9 +138,20 @@ export default function Navbar({ onLoginClick, onThemeToggle, isDark }: NavbarPr
                   {link.label}
                 </Link>
               ))}
-            </div>
+
+              <Button
+                onClick={() => {
+                  setMobileOpen(false)
+                  openDemo()
+                }}
+                className="sm:hidden mt-2 rounded-full px-6 h-10 text-sm"
+                style={{ background: "var(--action-bg)", color: "var(--action-fg)" }}
+              >
+                Open demo
+              </Button>
+            </nav>
           </div>
-        </div>
+        </>
       )}
 
       {/* Spacer */}

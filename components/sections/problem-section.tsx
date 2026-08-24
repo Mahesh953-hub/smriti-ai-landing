@@ -1,5 +1,4 @@
-"use client"
-
+/** Static section — renders on the server. */
 export default function ProblemSection() {
   const problemExamples = [
     {
@@ -27,7 +26,7 @@ export default function ProblemSection() {
             The Problem
           </h2>
           <p className="text-lg leading-relaxed max-w-2xl" style={{ color: "var(--text-secondary)" }}>
-            Most AI systems are stateless. Each conversation starts fresh. Your AI forgets who users are, what they've
+            Most AI systems are stateless. Each conversation starts fresh. Your AI forgets who users are, what they have
             done, what they prefer. Intelligence without memory is just pattern matching.
           </p>
         </div>
@@ -36,7 +35,7 @@ export default function ProblemSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {problemExamples.map((example, i) => (
             <div key={i} className="glass-panel p-8 border-l-2" style={{ borderColor: "var(--accent-cyan)" }}>
-              <p className="text-xs font-mono uppercase tracking-wide" style={{ color: "var(--accent-cyan)" }}>
+              <p className="text-xs font-mono uppercase tracking-wide" style={{ color: "var(--accent-teal-text)" }}>
                 {example.title}
               </p>
               <p className="text-base font-light mt-4 mb-3" style={{ color: "var(--text-primary)" }}>

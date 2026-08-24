@@ -1,0 +1,8 @@
+# pnpm >= 10 blocks dependency build scripts unless they are allow-listed.
+# Without these entries `pnpm install` finishes but `pnpm dev` / `pnpm build` /
+# `pnpm lint` fail with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  '@tailwindcss/oxide': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
